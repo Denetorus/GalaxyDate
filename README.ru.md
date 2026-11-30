@@ -8,17 +8,15 @@ Runtime-зависимостей от других компонентов Galaxy
 
 ## Установка
 
-Установите версию 0.1.0 из [Packagist](https://packagist.org/packages/denetorus/galaxy-date):
+Установите версию 0.2.0 из [Packagist](https://packagist.org/packages/denetorus/galaxy-date):
 
 ```sh
-composer require denetorus/galaxy-date:0.1.0
+composer require denetorus/galaxy-date:0.2.0
 ```
 
 Выполните команду из каталога приложения. Дополнительные репозитории Composer и другие пакеты Galaxy не требуются.
 
 ## Начало работы
-
-Примеры ниже описывают текущий исходный код. В опубликованной версии 0.1.0 этим методам соответствуют `toDateTime()` и `fromDateTime()`.
 
 Сохраните как `example.php` в каталоге приложения:
 
