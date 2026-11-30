@@ -18,6 +18,8 @@ composer require denetorus/galaxy-date:0.1.0
 
 ## Начало работы
 
+Примеры ниже описывают текущий исходный код. В опубликованной версии 0.1.0 этим методам соответствуют `toDateTime()` и `fromDateTime()`.
+
 Сохраните как `example.php` в каталоге приложения:
 
 ```php
@@ -34,10 +36,10 @@ echo $result->value(), PHP_EOL; // 22.11.2026
 
 // Дата без времени означает полночь в явно заданной зоне.
 $options = ['format' => 'Y-m-d', 'timezone' => 'Europe/Berlin'];
-$object = GDate::toDateTime('2026-11-22', $options)->value();
+$object = GDate::toDateTimeImmutable('2026-11-22', $options)->value();
 assert($object instanceof DateTimeImmutable);
 assert($object->format('Y-m-d H:i:sP') === '2026-11-22 00:00:00+01:00');
-assert(GDate::fromDateTime($object, 'd.m.Y')->value() === '22.11.2026');
+assert(GDate::fromDateTimeImmutable($object, 'd.m.Y')->value() === '22.11.2026');
 
 // Unix-секунды; при обратном преобразовании целевая зона указана явно.
 $timestamp = GDate::toTimestamp('1970-01-01', ['format' => 'Y-m-d', 'timezone' => 'UTC'])->value();
@@ -62,7 +64,7 @@ assert($converted->value() === '2024-07-01 10:00:00+00:00');
 
 Строка формата — сокращение `['format' => ...]`, без неявной зоны.
 Валидация сохраняет исходную строку. Форматирование и пересчёт возвращают новое представление.
-Объекты DateTime, переданные в `fromDateTime()`, не изменяются.
+Объекты DateTime, переданные в `fromDateTimeImmutable()`, не изменяются.
 
 Поддерживается описанное подмножество обозначений PHP: дата, 24-часовое время, секунды, доли и смещение `P`.
 Несуществующее местное время запрещено; повторное требует явного смещения, согласованного с зоной.

@@ -15,6 +15,7 @@ final class DateValidator
         self::checkDateFormat($options['format']);
 
     }
+
     public static function validate(mixed $value, string $format): array
     {
 
@@ -24,6 +25,7 @@ final class DateValidator
         if (str_contains($value, "\0")) {
             return ['invalid_date', null];
         }
+
         $date = \DateTimeImmutable::createFromFormat('!' . $format, $value, new \DateTimeZone('UTC'));
         $errors = \DateTimeImmutable::getLastErrors();
         if ($date === false || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))) {

@@ -29,6 +29,7 @@ final class TemporalOptions
         if (!isset($options['format']) || !is_string($options['format']) || $options['format'] === '') {
             throw new \InvalidArgumentException('A nonempty format is required.');
         }
+
         $format = $options['format'];
         for ($index = 0, $length = strlen($format); $index < $length; ++$index) {
 
@@ -53,6 +54,7 @@ final class TemporalOptions
         if (array_key_exists('timezone', $target) && array_key_exists('offset', $target)) {
             throw new \InvalidArgumentException('Target allows only one timezone or offset.');
         }
+
         $options = $target;
         $options['format'] = 'Y-m-d H:i:s';
         DateTimeValidator::checkOptions($options);
@@ -62,6 +64,7 @@ final class TemporalOptions
         if (isset($options['offset'])) {
             return new \DateTimeZone($options['offset']);
         }
+
         if ($required) {
             throw new \InvalidArgumentException('Target requires an explicit timezone or offset.');
         }

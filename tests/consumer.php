@@ -43,12 +43,14 @@ foreach ([GDate::class, DateResult::class, TimezoneDatabase::class] as $class) {
     ensure(str_starts_with(realpath($file), $vendor), 'Class loaded outside the consumer vendor directory.');
 
 }
+
 $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($source . '/src'));
 foreach ($iterator as $file) {
 
     if (!$file->isFile() || $file->getExtension() !== 'php') {
         continue;
     }
+
     $relative = substr($file->getPathname(), strlen($source . '/src') + 1);
     $copy = $root . '/vendor/denetorus/galaxy-date/src/' . $relative;
     ensure(
@@ -78,13 +80,13 @@ ensure(
     'Timezone conversion failed.',
 );
 $options = ['format' => 'Y-m-d', 'timezone' => 'UTC'];
-$object = GDate::toDateTime('1970-01-01', $options)->value();
+$object = GDate::toDateTimeImmutable('1970-01-01', $options)->value();
 ensure($object instanceof DateTimeImmutable, 'Expected immutable object.');
 ensure($object->format('H:i:s.u') === '00:00:00.000000', 'Date must become midnight.');
 ensure(GDate::toTimestamp('1970-01-01', $options)->value() === 0, 'Epoch zero failed.');
 ensure(GDate::toTimestamp('1969-12-31 23:59:59+00:00', 'Y-m-d H:i:sP')->value() === -1, 'Negative epoch failed.');
 ensure(GDate::fromTimestamp(0, $options)->value() === '1970-01-01', 'Timestamp formatting failed.');
-ensure(GDate::fromDateTime($object, 'd.m.Y')->value() === '01.01.1970', 'Object formatting failed.');
+ensure(GDate::fromDateTimeImmutable($object, 'd.m.Y')->value() === '01.01.1970', 'Object formatting failed.');
 ensure(
     GDate::toTimestamp('1970-01-01 00:00:00.000001+00:00', 'Y-m-d H:i:s.uP')->reason === 'precision_loss',
     'Fractional timestamp silently rounded.',
@@ -92,7 +94,7 @@ ensure(
 $mutable = new DateTime('2024-01-01 12:00:00.123456+03:00');
 $before = $mutable->format('Y-m-d H:i:s.uP');
 ensure(
-    GDate::fromDateTime($mutable, ['format' => 'Y-m-d H:i:s.uP', 'timezone' => 'UTC'])->value()
+    GDate::fromDateTimeImmutable($mutable, ['format' => 'Y-m-d H:i:s.uP', 'timezone' => 'UTC'])->value()
         === '2024-01-01 09:00:00.123456+00:00',
     'Mutable object formatting failed.',
 );

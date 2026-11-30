@@ -14,7 +14,7 @@ final class TypedConversionTest extends TestCase
     {
 
         $options = ['format' => 'Y-m-d', 'timezone' => 'Europe/Berlin'];
-        $result = GDate::toDateTime('2026-11-22', $options);
+        $result = GDate::toDateTimeImmutable('2026-11-22', $options);
         self::assertTrue($result->isValid());
         self::assertInstanceOf(\DateTimeImmutable::class, $result->value());
         self::assertSame('2026-11-22 00:00:00.000000+01:00', $result->value()->format('Y-m-d H:i:s.uP'));
@@ -26,10 +26,10 @@ final class TypedConversionTest extends TestCase
     public function testFullDatetimeStillRequiresTime(): void
     {
 
-        self::assertSame('invalid_datetime', GDate::toDateTime('2026-11-22', [
+        self::assertSame('invalid_datetime', GDate::toDateTimeImmutable('2026-11-22', [
             'format' => 'Y-m-d H:i:s', 'timezone' => 'Europe/Berlin',
         ])->reason);
-        self::assertSame('timezone_required', GDate::toDateTime('2026-11-22', 'Y-m-d')->reason);
+        self::assertSame('timezone_required', GDate::toDateTimeImmutable('2026-11-22', 'Y-m-d')->reason);
         self::assertSame('timezone_required', GDate::toTimestamp('2026-11-22 12:00', 'Y-m-d H:i')->reason);
 
     }
@@ -42,11 +42,12 @@ final class TypedConversionTest extends TestCase
             ['2018-11-04', 'America/Sao_Paulo', 'nonexistent_local_time'],
             ['2024-11-03', 'America/Havana', 'ambiguous_local_time'],
         ] as [$value, $zone, $reason]) {
-            self::assertSame($reason, GDate::toDateTime($value, ['format' => 'Y-m-d', 'timezone' => $zone])->reason);
+            self::assertSame($reason, GDate::toDateTimeImmutable($value, ['format' => 'Y-m-d', 'timezone' => $zone])->reason);
         }
+
         foreach (['-04:00', '-05:00'] as $offset) {
 
-            $result = GDate::toDateTime('2024-11-03', [
+            $result = GDate::toDateTimeImmutable('2024-11-03', [
                 'format' => 'Y-m-d', 'timezone' => 'America/Havana', 'offset' => $offset,
             ]);
             self::assertSame('2024-11-03 00:00:00' . $offset, $result->value()->format('Y-m-d H:i:sP'));
@@ -60,7 +61,7 @@ final class TypedConversionTest extends TestCase
 
         $options = ['format' => 'Y-m-d H:i:s.uP'];
         $value = '1969-12-31 23:59:59.123456+00:00';
-        self::assertSame($value, GDate::toDateTime($value, $options)->value()->format($options['format']));
+        self::assertSame($value, GDate::toDateTimeImmutable($value, $options)->value()->format($options['format']));
         self::assertSame('precision_loss', GDate::toTimestamp($value, $options)->reason);
         self::assertSame(-1, GDate::toTimestamp('1969-12-31 23:59:59.000000+00:00', $options)->value());
         self::assertSame(0, GDate::toTimestamp('1970-01-01 00:00:00+00:00', 'Y-m-d H:i:sP')->value());
@@ -74,10 +75,10 @@ final class TypedConversionTest extends TestCase
 
             $input = new $class('2024-10-27 02:30:00.123456+01:00');
             $before = $input->format('Y-m-d H:i:s.uP');
-            $result = GDate::fromDateTime($input, ['format' => 'Y-m-d H:i:s.uP', 'timezone' => 'UTC']);
+            $result = GDate::fromDateTimeImmutable($input, ['format' => 'Y-m-d H:i:s.uP', 'timezone' => 'UTC']);
             self::assertSame('2024-10-27 01:30:00.123456+00:00', $result->value());
             self::assertSame($before, $input->format('Y-m-d H:i:s.uP'));
-            self::assertSame($before, GDate::fromDateTime($input, 'Y-m-d H:i:s.uP')->value());
+            self::assertSame($before, GDate::fromDateTimeImmutable($input, 'Y-m-d H:i:s.uP')->value());
 
         }
 
@@ -139,7 +140,7 @@ final class TypedConversionTest extends TestCase
             }
 
         }
-        self::assertSame('type_mismatch', GDate::fromDateTime('2026-11-22', 'Y-m-d')->reason);
+        self::assertSame('type_mismatch', GDate::fromDateTimeImmutable('2026-11-22', 'Y-m-d')->reason);
 
     }
 
@@ -176,8 +177,8 @@ final class TypedConversionTest extends TestCase
     public function testDateOnlyCanBeFormattedButNeverAssignedATargetZoneAsSource(): void
     {
 
-        self::assertSame('2026-11-22 00:00+03:00', GDate::fromDateTime(
-            GDate::toDateTime('2026-11-22', ['format' => 'Y-m-d', 'offset' => '+03:00'])->value(),
+        self::assertSame('2026-11-22 00:00+03:00', GDate::fromDateTimeImmutable(
+            GDate::toDateTimeImmutable('2026-11-22', ['format' => 'Y-m-d', 'offset' => '+03:00'])->value(),
             'Y-m-d H:iP',
         )->value());
         $this->expectException(\InvalidArgumentException::class);

@@ -146,28 +146,28 @@ All public format/options arguments accept string|array. A string is exactly sho
 ['format' => $string], without a default zone or offset. Both source and target can use either form.
 validateDateTime still requires time in its format; only conversion/formatting operations support a date-only source.
 
-- GDate::toDateTime(mixed $value, string|array $source): DateResult — DateTimeImmutable.
+- GDate::toDateTimeImmutable(mixed $value, string|array $source): DateResult — DateTimeImmutable.
 - GDate::toTimestamp(mixed $value, string|array $source): DateResult — PHP int, Unix seconds.
-- GDate::fromDateTime(mixed $value, string|array $target): DateResult — formatted string.
+- GDate::fromDateTimeImmutable(mixed $value, string|array $target): DateResult — formatted string.
 - GDate::fromTimestamp(mixed $value, string|array $target): DateResult — formatted string.
 
-toDateTime/toTimestamp require an unambiguous source zone or offset (including input P).
+toDateTimeImmutable/toTimestamp require an unambiguous source zone or offset (including input P).
 A date-only format means 00:00:00.000000 in the explicitly specified zone.
 The original date format still must match the string exactly: no missing time is accepted when the format includes time.
 Midnight is checked for gaps, repeated intervals and offset consistency exactly like any other local time.
 A date-only source specifies its timezone/offset in options, not in the date format.
 The default server timezone is never used.
 
-toDateTime preserves the zone and microseconds.
+toDateTimeImmutable preserves the zone and microseconds.
 toTimestamp returns integral seconds only: nonzero microseconds produce precision_loss, never implicit rounding.
 Epoch zero and negative timestamps are supported; PHP integer limits apply (timestamp_out_of_range).
 fromTimestamp accepts only PHP int (not numeric strings, floats or bool), and requires a target timezone or offset.
-fromDateTime accepts DateTimeInterface (DateTime or DateTimeImmutable), uses an immutable copy,
+fromDateTimeImmutable accepts DateTimeInterface (DateTime or DateTimeImmutable), uses an immutable copy,
 and never changes the caller's object. Without a target zone it retains the object's zone.
 
 Formatting datetime with a target zone now also performs zone conversion.
 A target without a zone, including a string format, retains the source zone; local source values remain local
-unless the operation requires a known instant (convertTimezone/toDateTime/toTimestamp or emitting P).
+unless the operation requires a known instant (convertTimezone/toDateTimeImmutable/toTimestamp or emitting P).
 convertTimezone without a target zone retains a known source zone, but still requires a known source instant.
 Output may use a calendar-only format. Pure formatDate supports format only, not timezone options.
 
@@ -178,7 +178,7 @@ No new runtime dependency or network call is introduced.
 
 
 ```php
-$midnight = GDate::toDateTime(
+$midnight = GDate::toDateTimeImmutable(
     '2026-11-22',
     ['format' => 'Y-m-d', 'timezone' => 'Europe/Berlin'],
 );
@@ -196,7 +196,7 @@ $display = GDate::fromTimestamp(
     ['format' => 'd.m.Y H:i:sP', 'timezone' => 'Europe/Berlin'],
 );
 assert($display->value() === '22.11.2026 00:00:00+01:00');
-assert(GDate::fromDateTime($midnight->value(), 'd.m.Y')->value() === '22.11.2026');
+assert(GDate::fromDateTimeImmutable($midnight->value(), 'd.m.Y')->value() === '22.11.2026');
 
 assert(GDate::formatDate('2026-11-22', 'Y-m-d', ['format' => 'd.m.Y'])->value() === '22.11.2026');
 ```

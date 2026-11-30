@@ -148,28 +148,28 @@ assert($converted->value() === '2024-07-01 10:00:00+00:00');
 ['format' => $string], без неявной зоны или смещения. Оба аргумента source и target допускают обе формы.
 validateDateTime по-прежнему требует время в формате; дата без времени разрешена в операциях преобразования/форматирования.
 
-- GDate::toDateTime(mixed $value, string|array $source): DateResult — DateTimeImmutable.
+- GDate::toDateTimeImmutable(mixed $value, string|array $source): DateResult — DateTimeImmutable.
 - GDate::toTimestamp(mixed $value, string|array $source): DateResult — PHP int, Unix-секунды.
-- GDate::fromDateTime(mixed $value, string|array $target): DateResult — строка.
+- GDate::fromDateTimeImmutable(mixed $value, string|array $target): DateResult — строка.
 - GDate::fromTimestamp(mixed $value, string|array $target): DateResult — строка.
 
-toDateTime/toTimestamp требуют однозначную исходную зону или смещение (включая P во входе).
+toDateTimeImmutable/toTimestamp требуют однозначную исходную зону или смещение (включая P во входе).
 Формат только даты означает 00:00:00.000000 в явно заданной зоне.
 Исходный формат обязан точно соответствовать строке: отсутствие времени при формате со временем не допускается.
 Для полуночи проверяются пропуски, повторы и согласованность смещения, как для любого местного времени.
 Для даты без времени зона/смещение задаются в options, не в формате даты.
 Стандартная зона сервера никогда не подставляется.
 
-toDateTime сохраняет зону и микросекунды.
+toDateTimeImmutable сохраняет зону и микросекунды.
 toTimestamp возвращает целые секунды: ненулевые микросекунды дают precision_loss, без неявного округления.
 Поддерживаются нулевой и отрицательные timestamp; действуют границы PHP int (timestamp_out_of_range).
 fromTimestamp принимает только PHP int (не числовую строку, float или bool) и требует целевую зону/смещение.
-fromDateTime принимает DateTimeInterface (DateTime или DateTimeImmutable), создаёт неизменяемую копию
+fromDateTimeImmutable принимает DateTimeInterface (DateTime или DateTimeImmutable), создаёт неизменяемую копию
 и не изменяет исходный объект. Без целевой зоны сохраняется зона объекта.
 
 Форматирование datetime с целевой зоной также выполняет пересчёт.
 Целевые настройки без зоны, включая строку формата, сохраняют исходную зону; локальные значения остаются локальными,
-если операция не требует известного момента (convertTimezone/toDateTime/toTimestamp или вывод P).
+если операция не требует известного момента (convertTimezone/toDateTimeImmutable/toTimestamp или вывод P).
 convertTimezone без целевой зоны сохраняет известную исходную зону, но всё равно требует однозначный исходный момент.
 Выход может использовать формат только даты. Чистый formatDate допускает только формат, без настроек зон.
 
@@ -180,7 +180,7 @@ DateResult::success и value() поддерживают string|int|DateTimeImmut
 
 
 ```php
-$midnight = GDate::toDateTime(
+$midnight = GDate::toDateTimeImmutable(
     '2026-11-22',
     ['format' => 'Y-m-d', 'timezone' => 'Europe/Berlin'],
 );
@@ -198,7 +198,7 @@ $display = GDate::fromTimestamp(
     ['format' => 'd.m.Y H:i:sP', 'timezone' => 'Europe/Berlin'],
 );
 assert($display->value() === '22.11.2026 00:00:00+01:00');
-assert(GDate::fromDateTime($midnight->value(), 'd.m.Y')->value() === '22.11.2026');
+assert(GDate::fromDateTimeImmutable($midnight->value(), 'd.m.Y')->value() === '22.11.2026');
 
 assert(GDate::formatDate('2026-11-22', 'Y-m-d', ['format' => 'd.m.Y'])->value() === '22.11.2026');
 ```

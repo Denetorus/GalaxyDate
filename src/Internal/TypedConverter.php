@@ -8,7 +8,7 @@ use Galaxy\Date\DateResult;
 final class TypedConverter
 {
 
-    public static function toDateTime(mixed $value, array $source): DateResult
+    public static function toDateTimeImmutable(mixed $value, array $source): DateResult
     {
 
         $resolved = TemporalInput::resolve($value, $source);
@@ -27,10 +27,11 @@ final class TypedConverter
 
         try {
 
-            $result = self::toDateTime($value, $source);
+            $result = self::toDateTimeImmutable($value, $source);
             if (!$result->isValid()) {
                 return $result;
             }
+
             $date = $result->value();
             if ($date->format('u') !== '000000') {
                 return DateResult::failure('precision_loss');
@@ -43,13 +44,15 @@ final class TypedConverter
         }
 
     }
-    public static function fromDateTime(mixed $value, array $target): DateResult
+
+    public static function fromDateTimeImmutable(mixed $value, array $target): DateResult
     {
 
         $zone = TemporalOptions::targetZone($target);
         if (!$value instanceof \DateTimeInterface) {
             return DateResult::failure('type_mismatch');
         }
+
         $date = \DateTimeImmutable::createFromInterface($value);
         return DateFormatter::format($zone === null ? $date : $date->setTimezone($zone), $target['format']);
 
@@ -62,6 +65,7 @@ final class TypedConverter
         if (!is_int($value)) {
             return DateResult::failure('type_mismatch');
         }
+
         try {
             $date = new \DateTimeImmutable('@' . $value);
         }

@@ -55,9 +55,9 @@ final class GDate
         return Internal\DateFormatter::convert($value, $source, $target);
     }
 
-    public static function toDateTime(mixed $value, string|array $source): DateResult
+    public static function toDateTimeImmutable(mixed $value, string|array $source): DateResult
     {
-        return Internal\TypedConverter::toDateTime($value, TemporalOptions::normalize($source));
+        return Internal\TypedConverter::toDateTimeImmutable($value, TemporalOptions::normalize($source));
     }
 
     public static function toTimestamp(mixed $value, string|array $source): DateResult
@@ -65,9 +65,9 @@ final class GDate
         return Internal\TypedConverter::toTimestamp($value, TemporalOptions::normalize($source));
     }
 
-    public static function fromDateTime(mixed $value, string|array $target): DateResult
+    public static function fromDateTimeImmutable(mixed $value, string|array $target): DateResult
     {
-        return Internal\TypedConverter::fromDateTime($value, TemporalOptions::normalize($target));
+        return Internal\TypedConverter::fromDateTimeImmutable($value, TemporalOptions::normalize($target));
     }
 
     public static function fromTimestamp(mixed $value, string|array $target): DateResult

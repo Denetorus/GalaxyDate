@@ -18,6 +18,8 @@ Run the command from your application directory. No custom repository configurat
 
 ## Getting started
 
+The examples below describe the current source. In the published 0.1.0 release, the corresponding methods are `toDateTime()` and `fromDateTime()`.
+
 Save as `example.php` in the application directory:
 
 ```php
@@ -34,10 +36,10 @@ echo $result->value(), PHP_EOL; // 22.11.2026
 
 // A date without time means midnight in the explicitly specified zone.
 $options = ['format' => 'Y-m-d', 'timezone' => 'Europe/Berlin'];
-$object = GDate::toDateTime('2026-11-22', $options)->value();
+$object = GDate::toDateTimeImmutable('2026-11-22', $options)->value();
 assert($object instanceof DateTimeImmutable);
 assert($object->format('Y-m-d H:i:sP') === '2026-11-22 00:00:00+01:00');
-assert(GDate::fromDateTime($object, 'd.m.Y')->value() === '22.11.2026');
+assert(GDate::fromDateTimeImmutable($object, 'd.m.Y')->value() === '22.11.2026');
 
 // Unix seconds; the target zone is explicit on the way back.
 $timestamp = GDate::toTimestamp('1970-01-01', ['format' => 'Y-m-d', 'timezone' => 'UTC'])->value();
@@ -62,7 +64,7 @@ Invalid format/options are configuration errors and throw `InvalidArgumentExcept
 
 A format string is shorthand for `['format' => ...]`, without an implicit timezone.
 Validation preserves the input string. Formatting and conversion return a new representation.
-DateTime objects supplied to `fromDateTime()` are not modified.
+DateTime objects supplied to `fromDateTimeImmutable()` are not modified.
 
 Formats use a documented subset of PHP tokens: date, 24-hour time, seconds, fractions and offset `P`.
 Nonexistent local times are rejected; repeated times require an explicit offset consistent with the zone.

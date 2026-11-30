@@ -17,6 +17,7 @@ final class DateFormatter
         if ($reason !== null) {
             return DateResult::failure($reason);
         }
+
         $date = \DateTimeImmutable::createFromFormat('!' . $source['format'], $value, new \DateTimeZone('UTC'));
         return DateResult::success($date->format($target['format']));
 
@@ -34,6 +35,7 @@ final class DateFormatter
         if (($zone !== null || DateTimeValidator::hasOffset($target['format'])) && !$resolved[2]) {
             return DateResult::failure('timezone_required');
         }
+
         $date = $zone === null ? $resolved[1] : $resolved[1]->setTimezone($zone);
         return self::format($date, $target['format']);
 
@@ -51,6 +53,7 @@ final class DateFormatter
         if (!$resolved[2]) {
             return DateResult::failure('timezone_required');
         }
+
         $date = $zone === null ? $resolved[1] : $resolved[1]->setTimezone($zone);
         return self::format($date, $target['format']);
 
@@ -63,6 +66,7 @@ final class DateFormatter
         if ($year < 1 || $year > 9999) {
             return DateResult::failure('datetime_out_of_range');
         }
+
         if (DateTimeValidator::hasOffset($format) && ($date->getOffset() % 60 !== 0 || abs($date->getOffset()) > 50400)) {
             return DateResult::failure('unrepresentable_offset');
         }

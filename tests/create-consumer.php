@@ -12,10 +12,12 @@ if (!is_dir($consumer) && !mkdir($consumer, 0777, true)) {
 if (is_link($consumer) || array_values(array_diff(scandir($consumer), ['.', '..'])) !== []) {
     throw new RuntimeException('Consumer directory must be empty and must not be a link.');
 }
+
 $manifest = json_decode(file_get_contents($package . '/composer.json'), true, flags: JSON_THROW_ON_ERROR);
 if (($manifest['name'] ?? null) !== 'denetorus/galaxy-date') {
     throw new RuntimeException('Expected GalaxyDate source.');
 }
+
 $config = [
     'name' => 'galaxy-date-check/consumer',
     'license' => 'proprietary',

@@ -55,6 +55,7 @@ final class DateTimeValidator
         if (preg_match($pattern, $value, $matches) !== 1) {
             return ['invalid_datetime', null];
         }
+
         $offset = $matches['offset'] ?? $options['offset'] ?? null;
         $seconds = $offset === null ? null : self::offsetSeconds($offset);
         if ($offset !== null && $seconds === null) {
@@ -73,6 +74,7 @@ final class DateTimeValidator
         )) {
             return ['invalid_datetime', null];
         }
+
         if (isset($options['timezone'])) {
 
             $zone = new \DateTimeZone($options['timezone']);
@@ -82,6 +84,7 @@ final class DateTimeValidator
             }
 
         }
+
         $hasZone = isset($options['timezone']) || $seconds !== null;
         if ($hasZone) {
             $zone = $zone ?? new \DateTimeZone($offset);
@@ -109,6 +112,7 @@ final class DateTimeValidator
         if ($candidates === []) {
             return ['nonexistent_local_time', null];
         }
+
         if ($offset !== null) {
             return in_array($offset, $candidates, true) ? [null, $offset] : ['timezone_offset_mismatch', null];
         }
@@ -122,6 +126,7 @@ final class DateTimeValidator
         if (!preg_match('/\\A([+-])([0-9]{2}):([0-9]{2})\\z/D', $offset, $matches)) {
             return null;
         }
+
         $hours = (int) $matches[2];
         $minutes = (int) $matches[3];
         if ($hours > 14 || $minutes > 59 || ($hours === 14 && $minutes !== 0)) {
@@ -172,6 +177,7 @@ final class DateTimeValidator
                 if (++$index >= $length || ord($format[$index]) < 32 || ord($format[$index]) === 127) {
                     throw new \InvalidArgumentException('Invalid datetime format escape.');
                 }
+
                 $pattern .= preg_quote($format[$index], '~');
                 $parseFormat .= '\\' . $format[$index];
                 continue;
@@ -198,12 +204,14 @@ final class DateTimeValidator
                 ) {
                     throw new \InvalidArgumentException('Unsupported datetime format token.');
                 }
+
                 $pattern .= preg_quote($char, '~');
                 $parseFormat .= $char;
 
             }
 
         }
+
         foreach (['year', 'month', 'day', 'hour', 'minute'] as $required) {
             if (($fields[$required] ?? 0) !== 1) {
                 throw new \InvalidArgumentException('Datetime requires a date, hour and minute.');

@@ -28,6 +28,7 @@ final class TimezoneDatabase
         if (!is_finite($timeoutSeconds) || $timeoutSeconds <= 0 || $timeoutSeconds > 30) {
             throw new \InvalidArgumentException('Timeout must be finite, greater than zero and at most 30 seconds.');
         }
+
         $info = self::info();
         $context = stream_context_create([
             'http' => [
@@ -43,9 +44,11 @@ final class TimezoneDatabase
         catch (\Throwable) {
             return TimezoneDatabaseReport::build($info, null, 'network_unavailable');
         }
+
         if ($stream === false) {
             return TimezoneDatabaseReport::build($info, null, 'network_unavailable');
         }
+
         try {
 
             $metadata = stream_get_meta_data($stream);
@@ -53,6 +56,7 @@ final class TimezoneDatabase
             if (!is_array($headers) || !preg_match('/\\AHTTP\\/\\S+ 200(?: |$)/', $headers[0] ?? '')) {
                 return TimezoneDatabaseReport::build($info, null, 'network_unavailable');
             }
+
             $body = @stream_get_contents($stream, 129);
             $metadata = stream_get_meta_data($stream);
             if ($body === false || ($metadata['timed_out'] ?? false)) {

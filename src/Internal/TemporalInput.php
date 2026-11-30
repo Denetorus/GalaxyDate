@@ -17,6 +17,7 @@ final class TemporalInput
         if ($reason !== null) {
             return [$reason, null];
         }
+
         $date = \DateTimeImmutable::createFromFormat('!' . $source['format'], $value, new \DateTimeZone('UTC'));
         $source['format'] = 'Y-m-d H:i:s';
         return DateTimeValidator::resolve($date->format('Y-m-d') . ' 00:00:00', $source);
